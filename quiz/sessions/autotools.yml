@@ -1,0 +1,150 @@
+title: Autotools
+info: |
+  Scenario based multiple-choice questions for the "Autotools" session.
+  Each question has exactly one correct answer.
+---
+- title: Portable Networking Library
+  question: >-
+    Your C library has a fallback `memcpy()` guarded by OS macros. It must now
+    also build on a new OS, "NanoBSD", which has no `memcpy()`. A colleague
+    proposes adding `|| defined(NANOBSD)` to the condition. Why is a
+    `configure`-generated `HAVE_MEMCPY` macro a better guard?
+  code: |-
+    #if defined(TINYBSD) || defined(USOLARIS)
+    void *memcpy(void *dst, const void *src, size_t n) { ... }
+    #endif
+  choices:
+    - >-
+      It is faster, because `configure` checks the macro once instead of the
+      compiler checking it in every file
+    - >-
+      It lets `configure` copy the fallback `memcpy()` into the C library of
+      the systems that lack it
+    - >-
+      It tests for the function itself, so any later OS without `memcpy()`
+      gets the fallback with no source change
+    - >-
+      It lets `configure` refuse to build on operating systems it has no
+      `#if defined(...)` entry for
+  ans: [2]
+  explanation:
+    - >-
+      With `#ifndef HAVE_MEMCPY` the code depends on whether the feature exists,
+      not on the OS name, so it is future proof
+    - >-
+      With OS macros, the condition has to be edited every time a new OS is
+      supported
+    - >-
+      `configure` only records the probe result in `config.h`; it does not
+      change the system's C library or reject unknown OSes, and speed is not
+      the point
+
+- title: How configure Detects a Function
+  question: >-
+    Running `./configure` on a system produces `#define HAVE_MEMCPY` in
+    `config.h`. How did the script decide that `memcpy()` is available?
+  choices:
+    - >-
+      It generated a tiny C program that calls `memcpy()` and checked that it
+      compiled without errors
+    - >-
+      It ran `uname` to identify the OS and looked it up in a table of systems
+      known to provide `memcpy()`
+    - >-
+      It searched the text of `/usr/include/string.h` for a declaration that
+      mentions `memcpy`
+    - >-
+      It read the compiler version and assumed every function of that C
+      standard is present
+  ans: [0]
+  explanation:
+    - >-
+      Feature probing: the script writes a small test program using the
+      feature and checks for compilation errors
+    - >-
+      Identifying the OS by name is exactly the approach feature probing
+      replaces
+    - >-
+      Grepping a header or trusting the compiler version does not prove the
+      function can actually be compiled and linked on this system
+  note: 'Slides "Feature Probing" and "Autotools" in Automatic Feature Selection'
+
+- title: Where a configure Option Goes
+  question: >-
+    You configure bash with `./configure --enable-history=no` and build it.
+    How does the bash C code learn that history support was disabled?
+  choices:
+    - >-
+      `configure` deletes the history source files, so the code that uses
+      them is never compiled
+    - >-
+      The `HISTORY` macro is left undefined in the generated `config.h`, and
+      the code checks that macro
+    - >-
+      The option is saved in an environment variable that bash reads each
+      time it starts up
+    - >-
+      `configure` edits the bash source and comments out every call into the
+      history code
+  ans: [1]
+  explanation:
+    - >-
+      Manual selections are recorded in `config.h` just like automatic probe
+      results, and the code uses `#if` on those macros
+    - >-
+      The source tree is not modified, and nothing is decided at run time; the
+      choice is fixed at build time
+  note: 'Try Out in Manual Feature Selection: check whether `HISTORY` is defined in `config.h`'
+
+- title: Choosing host and build
+  question: >-
+    On your x86 Ubuntu laptop you cross-compile bash for an ARM board, using
+    the cross compiler `arm-linux-gnueabi-gcc`. Which `configure` invocation
+    is correct?
+  choices:
+    - '`./configure --host=i686-pc-linux-gnu --build=arm-linux-gnueabi`'
+    - '`./configure --build=arm-linux-gnueabi`'
+    - '`./configure --target=arm-linux-gnueabi --build=i686-pc-linux-gnu`'
+    - '`./configure --host=arm-linux-gnueabi --build=i686-pc-linux-gnu`'
+  ans: [3]
+  explanation:
+    - >-
+      In Autotools, `host` is the system where the program will run (the
+      target board), and its name matches the cross compiler prefix
+    - '`build` is the system doing the compilation, here the x86 laptop'
+    - >-
+      Swapping the two is the usual mistake: "host" here does not mean the
+      development host. `--target` is not used to say where bash will run
+  note: >-
+    the slides use `i686-pc-linux-gnu` as the build name; on a 64-bit laptop
+    the canonical name is `x86_64-pc-linux-gnu`
+
+- title: Installing into a RootFS Directory
+  question: >-
+    To fill a target root filesystem directory, a colleague cross-compiles
+    with `./configure --prefix=$HOME/mr/rootfs/usr ...` and runs
+    `make install`. The files land in the right place, but on the board the
+    program cannot find its data files. What went wrong?
+  choices:
+    - >-
+      `make install` must be run as root, otherwise the data files are
+      installed without read permission
+    - >-
+      The prefix is compiled into the program, so it looks under
+      `$HOME/mr/rootfs/usr` on the board; use `--prefix=/usr` and
+      `make install DESTDIR=...`
+    - >-
+      The data files must be installed with a second `configure` run that
+      uses `--host` set to the build machine
+    - >-
+      `make install` ignores the prefix during cross compilation and copies
+      data files to the laptop's `/usr/share`
+  ans: [1]
+  explanation:
+    - '`--prefix` is the path the program uses at run time on the target'
+    - >-
+      `DESTDIR` only redirects where `make install` copies the files, without
+      changing the paths compiled into the program
+    - >-
+      Permissions and a second configure run are not the issue; the wrong path
+      is baked into the binary

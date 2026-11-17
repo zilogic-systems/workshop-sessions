@@ -1,0 +1,30 @@
+{#- Complete AsciiDoc answer key document from a quiz YAML file.
+    Context: title, questions = list of {title, ans, explanation?, note?}. ans holds 0-based choice numbers. -#}
+= {{ title | default('Untitled') }} Quiz Key
+Zilogic Systems
+:data-uri:
+
+== About This Answer Key
+
+=== Instructions
+
+  * Answers and explanations for the {{ questions | length }} questions of the {{ title | default('Untitled') }} quiz
+
+  * Answers are listed in the same order as the questions
+
+== Answers
+
+{% for q in questions -%}
+=== {{ q.title | default('Question ' ~ loop.index) }}
+
+*Answer: {% for i in q.ans %}{{ 'abcdefghij'[i] }}{{ ', ' if not loop.last else '' }}{% endfor %}*
+
+{% for e in q.explanation -%}
+{{ ('  * ' ~ e) | wordwrap(72, false, '\n    ', false) }}
+
+{% endfor -%}
+{% if q.note -%}
+{{ ('  * Instructor note: ' ~ q.note) | wordwrap(72, false, '\n    ', false) }}
+
+{% endif -%}
+{% endfor -%}

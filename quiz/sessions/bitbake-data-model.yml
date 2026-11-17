@@ -1,0 +1,127 @@
+title: BitBake Data Model
+info: |
+  Scenario based multiple-choice questions for the "BitBake Data Model" session.
+  Each question has exactly one correct answer.
+---
+- title: Sharing a Variable Between Some Recipes
+  question: >-
+    `bread.bb` and `omelet.bb` should both build with `OPTIMIZE = "-O2"`, but
+    `sandwich.bb` should not see `OPTIMIZE` at all. Where should the
+    assignment go?
+  choices:
+    - >-
+      In `bread.bb`, since omelet is parsed after bread and sees its
+      variables
+    - 'In `bitbake.conf`, which is read before every recipe'
+    - >-
+      In a class file that `bread.bb` and `omelet.bb` inherit
+    - 'In `conf/bblayers.conf`, next to the list of layers'
+  ans: [2]
+  explanation:
+    - >-
+      A variable set in a class file is visible to the recipes that inherit
+      that class, and only to them
+    - >-
+      Each recipe is parsed into its own copy of the configuration data
+      store, so a variable set in `bread.bb` never reaches `omelet.bb`
+    - >-
+      Any configuration file (`bitbake.conf`, `bblayers.conf`) is visible to
+      all recipes, including `sandwich.bb`
+
+- title: Order Inside a Per-Recipe Data Store
+  question: >-
+    `base.bbclass` contains `CC = "gcc"` and a recipe contains `CC ?=
+    "clang"`. What is the value of `CC` for that recipe?
+  choices:
+    - '`clang`, because the recipe is more specific than the class'
+    - '`gcc`, because `base.bbclass` is parsed before the recipe'
+    - >-
+      `clang`, because `?=` in a recipe is applied at finalize
+    - '`gcc clang`, because both assignments are kept'
+  ans: [1]
+  explanation:
+    - >-
+      Each per-recipe data store is built from the cloned config data, then
+      `base.bbclass`, then the recipe, then its `.bbappend` files
+    - >-
+      When the recipe line is parsed, `CC` is already defined by the class,
+      so `?=` does nothing
+    - >-
+      `?=` acts on assignment, not at finalize; being "more specific" does
+      not matter, only the order of parsing
+  note: 'Slide "Per Recipe Data Store"'
+
+- title: Defaults and Weak Defaults
+  question: >-
+    A distro configuration provides fallback values, and the recipe provides
+    its own. What are `a` and `b` after finalize?
+  code: |-
+    # Conf
+    a ??= "world"
+    b ?= "world"
+
+    # Recipe
+    a ?= "hello"
+    b ?= "hello"
+  choices:
+    - '`a` is world and `b` is hello'
+    - '`a` is world and `b` is world'
+    - '`a` is hello and `b` is hello'
+    - '`a` is hello and `b` is world'
+  ans: [3]
+  explanation:
+    - >-
+      `??=` only records a weak default in a flag; it is applied at finalize
+      if the variable is still undefined
+    - >-
+      So `a` is still undefined when the recipe `a ?= "hello"` is parsed, and
+      the weak default is never used
+    - >-
+      The conf `b ?=` assigns world immediately, so the recipe `b ?=` finds
+      `b` defined and does nothing
+
+- title: Appending After Finalize
+  question: >-
+    Keeping the recipe line `os ?= "windows linux macosx"` unchanged, which
+    conf line gives exactly `windows linux macosx freebsd`?
+  choices:
+    - '`os:append = "freebsd"`'
+    - '`os .= " freebsd"`'
+    - '`os:append = " freebsd"`'
+    - '`os =+ "freebsd"`'
+  ans: [2]
+  explanation:
+    - >-
+      `:append` only records the value in a list; it is added at finalize,
+      after the recipe `?=` has set the default
+    - >-
+      `:append` adds no space, so the value must start with one; without it
+      the result ends in `macosxfreebsd`
+    - >-
+      `.=` and `=+` act on assignment, like `+=`, so they define `os` early
+      and the recipe default is again ignored
+
+- title: Immediate Assignment
+  question: 'A recipe contains the following lines. What is the value of `a`?'
+  code: |-
+    b = "BitBake"
+    a := "Hello ${b}"
+    b = "Yocto"
+  choices:
+    - 'Hello BitBake'
+    - 'Hello Yocto'
+    - 'Hello $\{b}'
+    - 'Hello BitBake Yocto'
+  ans: [0]
+  explanation:
+    - '`:=` expands the value immediately, at assignment time'
+    - >-
+      So `a` is fixed as "Hello BitBake" and the later change to `b` does not
+      affect it
+    - >-
+      With a plain `=`, the reference would stay unexpanded until use, and
+      the result would be "Hello Yocto"
+  note: >-
+    The slides show only the immediate expansion of `:=`. The contrast with
+    plain `=` is standard BitBake behavior, explain it when discussing this
+    question.

@@ -1,0 +1,172 @@
+title: Yocto For Application Development Support
+info: |
+  Scenario based multiple-choice questions for the "Yocto For Application Development Support" session.
+  Each question has exactly one correct answer.
+---
+- title: SDK Binary Will Not Run on Target
+  question: >-
+    An application developer installs the SDK built for the aarch64 target,
+    sources `environment-setup-cortexa57-poky-linux`, and builds with the
+    commands below. Running `./hello` on the target fails with "Exec format
+    error". What went wrong?
+  code: |-
+    $ source environment-setup-cortexa57-poky-linux
+    $ gcc hello.c -o hello
+  choices:
+    - >-
+      The SDK was built without `tools-sdk` in `EXTRA_IMAGE_FEATURES`, so it
+      has no cross compiler
+    - >-
+      The binary needs the SDK's libraries, so `LD_LIBRARY_PATH` must be set
+      on the target first
+    - >-
+      Sourcing the script sets `CC` to the cross compiler but leaves `gcc` as
+      the host compiler
+    - >-
+      The environment script has to be sourced again in every directory that
+      contains sources
+  ans: [2]
+  explanation:
+    - >-
+      The environment setup script adds the toolchain to the path and sets
+      variables such as `CC`; the slides compile with `$\{CC} hello-world.c`,
+      which expands to `aarch64-poky-linux-gcc` with the right options
+    - >-
+      Plain `gcc` is still the build host's native compiler, so it produced an
+      x86 binary that the aarch64 target cannot execute
+    - >-
+      "Exec format error" means the kernel does not recognise the binary's
+      architecture, not that a library is missing; `LD_LIBRARY_PATH` would not
+      help
+    - >-
+      The cross compiler is part of every SDK built with `populate_sdk`;
+      `EXTRA_IMAGE_FEATURES` adds extra debug, development and test packages
+
+- title: Recipe Built but Missing From the Image
+  question: >-
+    You add `meta-app` with `bitbake-layers add-layer` and write
+    `helloworld.bb` as on the slides. `bitbake helloworld` succeeds, and the
+    binary is present under the recipe's `image/usr/bin` work directory. You
+    then build and boot `core-image-tiny`, but `helloworld` is not on the
+    target. What is the most likely cause?
+  choices:
+    - >-
+      `IMAGE_INSTALL += " helloworld"` was not added in the image's
+      `.bbappend`
+    - >-
+      `meta-app` is not listed in `bblayers.conf`, so the image cannot see
+      the recipe
+    - >-
+      `do_install` copied the binary to `$\{bindir}` without the `$\{D}`
+      prefix
+    - >-
+      `S = "$\{UNPACKDIR}"` was missing, so the source was never compiled
+  ans: [0]
+  explanation:
+    - >-
+      Building a recipe only produces its package; an image contains the
+      packages listed in `IMAGE_INSTALL`, which the slides extend from
+      `core-image-tiny.bbappend` in `meta-app`
+    - >-
+      The layer must be in `bblayers.conf`, otherwise `bitbake helloworld`
+      would not have found the recipe at all
+    - >-
+      The binary already sits in the recipe's install (`$\{D}`) directory, so
+      `do_install` and the compile step both worked
+  note: 'Slides "Creating custom image" and "Build with New Layer"'
+
+- title: Make Based Recipe Without DESTDIR
+  question: >-
+    In `mainapp.bb`, a trainee writes `do_install` as shown, leaving out the
+    `DESTDIR=$\{D}` used on the slides. The `install` target of the Makefile
+    runs `install -d $\{DESTDIR}/usr/bin` and copies `mainapp` there. What
+    happens in `do_install`?
+  code: |-
+    do_install() {
+            oe_runmake install
+    }
+  choices:
+    - >-
+      `oe_runmake` passes `DESTDIR` to make by default, so `mainapp` still
+      ends up in `$\{D}/usr/bin`
+    - >-
+      Make falls back to the recipe's `$\{S}` directory, so `mainapp` is
+      installed under `$\{S}/usr/bin`
+    - >-
+      Make takes `DESTDIR` from the `$\{bindir}` variable set by BitBake, so
+      the result is the same
+    - >-
+      `DESTDIR` is empty, so the Makefile tries to install into the build
+      host's `/usr/bin` instead
+  ans: [3]
+  explanation:
+    - >-
+      `oe_runmake` just runs make in the source directory; it does not add
+      `DESTDIR` for you, so the recipe must pass `DESTDIR=$\{D}` itself
+    - >-
+      With `DESTDIR` unset, `$\{DESTDIR}/usr/bin` becomes `/usr/bin` on the
+      build machine, which is not the package's root and is not writable by
+      the build user, so the task fails
+    - >-
+      `$\{D}` is the root of the package's file hierarchy; `$\{bindir}` is
+      the path inside it (`/usr/bin`), not the destination root, and `$\{S}`
+      only holds the sources
+  note: 'Slides "Add Makefile", "Add Recipe" and "Root Hierarchy"'
+
+- title: devtool Change Not in the Layer
+  question: >-
+    You ran `devtool modify helloworld`, changed the message in
+    `workspace/sources/helloworld/helloworld.c`, ran `devtool build
+    helloworld` and committed the change with `git` in the workspace. A
+    colleague who uses your `meta-app` layer still gets the old message.
+    Which step is missing?
+  choices:
+    - '`devtool reset helloworld`, to drop the workspace override'
+    - '`devtool finish helloworld` with the `meta-app` path'
+    - '`devtool deploy-target helloworld` to the colleague''s target'
+    - '`bitbake core-image-tiny`, to rebuild the image with the change'
+  ans: [1]
+  explanation:
+    - >-
+      `devtool modify` builds the recipe from the workspace through a
+      `workspace` layer whose bbappend sets `EXTERNALSRC`; `meta-app` itself
+      is untouched until the change is written back
+    - >-
+      `devtool finish` writes the committed change into the layer as a patch,
+      adds it to `SRC_URI`, and removes the workspace override
+    - >-
+      `devtool reset` discards the workspace without updating the layer;
+      `deploy-target` and rebuilding the image only use the change locally
+  note: 'Slides "devtool finish" and "devtool finish (Contd...)"'
+
+- title: SDK for Recipe Work Without Poky
+  question: >-
+    A team of application developers does not have the Poky tree. Besides
+    cross compiling, they want to modify recipes with `devtool` and rebuild
+    `core-image-tiny` themselves. What should you build and hand them?
+  choices:
+    - >-
+      The SDK from `bitbake -c populate_sdk core-image-tiny`, with
+      `tools-sdk` in `EXTRA_IMAGE_FEATURES`
+    - >-
+      The SDK from `bitbake -c populate_sdk core-image-tiny`, together with a
+      copy of the `sstate-cache`
+    - >-
+      The eSDK from `bitbake -c populate_sdk_ext core-image-tiny`, the
+      `-toolchain-ext` installer
+    - >-
+      The `meta-app` layer, with a `bblayers.conf` that lists it next to
+      `meta`
+  ans: [2]
+  explanation:
+    - >-
+      The standard SDK contains only the toolchain and libraries; it cannot
+      run `devtool` or build recipes and images
+    - >-
+      The extensible SDK adds `devtool`, a minimal build system, the Yocto
+      metadata and shared state objects, so recipes can be added, modified
+      and images rebuilt without the full Poky tree
+    - >-
+      `tools-sdk` installs development tools on the target image, and a layer
+      alone is useless without the build system to process it
+  note: 'Slides "Extensible SDK (eSDK)" and "eSDK Release"'

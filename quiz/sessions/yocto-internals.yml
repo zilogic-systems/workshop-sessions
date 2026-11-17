@@ -1,0 +1,189 @@
+title: Internals of Yocto
+info: |
+  Scenario based multiple-choice questions for the "Internals of Yocto" session.
+  Each question has exactly one correct answer.
+---
+- title: Grouping Debug Tools
+  question: >-
+    Several images in your project should all get the same set of debug
+    tools (`gdbserver`, `strace`, `tcf-agent`). You want to list these tools
+    in one place and add them to an image as a single item. How do you do
+    this the Yocto way?
+  choices:
+    - >-
+      Write an image recipe that inherits `core-image` and lists the tools in
+      `IMAGE_INSTALL`, then add that image to the other images
+    - >-
+      Write a recipe that inherits the `packagegroup` class and lists the
+      tools in its `RDEPENDS`, then install that package group
+    - >-
+      Write a recipe that lists the tools in `DEPENDS`, so that building it
+      also builds and installs all of the tools
+    - >-
+      Add the tools to `MACHINE_FEATURES` in the machine configuration, so
+      every image built for the board gets them
+  ans: [1]
+  explanation:
+    - >-
+      A package group is a special recipe that inherits `packagegroup` and
+      names the packages in `RDEPENDS`; installing the group pulls in all
+      of them (see `packagegroup-core-eclipse-debug.bb`)
+    - >-
+      An image recipe produces a root file system, not a package, so it
+      cannot be installed into another image
+    - >-
+      `DEPENDS` is a build-time dependency: it makes the tools available
+      while building the recipe, but does not install them on the target
+    - >-
+      `MACHINE_FEATURES` describes hardware capabilities of the board; it is
+      not a list of packages to install
+  note: >-
+    Slide "Package Groups". Poky's own groups include `packagegroup-core-boot`.
+
+- title: Changing an OE-Core Recipe Locally
+  question: >-
+    You need to change one setting in the `busybox` recipe that lives in
+    OpenEmbedded-Core, and keep the change in your own layer. How should you
+    do it?
+  choices:
+    - >-
+      Edit `busybox_*.bb` inside `layers/openembedded-core`, and commit the
+      change to your copy of that layer
+    - >-
+      Copy the whole `busybox_*.bb` into your layer and change the setting,
+      since a recipe must live in the same layer as its changes
+    - >-
+      Add the setting for busybox to your layer's `conf/layer.conf`, which
+      BitBake applies to every recipe of that name
+    - >-
+      Create `busybox_%.bbappend` in your layer holding only the change;
+      BitBake matches it to the main recipe in OE-Core
+  ans: [3]
+  explanation:
+    - >-
+      A `.bbappend` with the same name as the main recipe holds only the
+      modifications, and BitBake resolves it even when the main recipe is
+      in a different layer (example: `meta-poky/recipes-core/busybox/busybox_%.bbappend`)
+    - >-
+      Editing OE-Core directly mixes your change into an upstream layer and
+      is lost or conflicts when the layer is updated
+    - >-
+      Copying the recipe duplicates it, and you then have to keep the copy in
+      sync with upstream; an append file works across layers
+    - >-
+      `layer.conf` configures the layer itself (paths, priority); it is not
+      the place for per-recipe changes
+
+- title: Second Board with the Same CPU
+  question: >-
+    `core-image-minimal` has been built for `qemuarm64` (a Cortex-A57 CPU).
+    You now set `MACHINE` to another board that also has a Cortex-A57 and
+    build the image again in the same build directory. What does BitBake
+    have to build?
+  choices:
+    - >-
+      Only machine specific recipes such as the kernel, bootloader and image;
+      `busybox` and `glibc` builds are reused
+    - >-
+      All target recipes, because the target packages are kept in a folder
+      named after the machine; only native tools are reused
+    - >-
+      Nothing new except the image, because every target recipe is shared
+      by all machines of the same architecture
+    - >-
+      Everything again, because changing `MACHINE` changes the signature of
+      every task in the build
+  ans: [0]
+  explanation:
+    - >-
+      Recipes are built per architecture type: native tools in
+      `x86_64-linux`, `all` recipes in `all-poky-linux`, CPU dependent code
+      in `cortexa57-poky-linux`, and only kernel, bootloader and images in
+      the machine folder `qemuarm64-poky-linux`
+    - >-
+      Only machine specific recipes go under the machine folder; `busybox`
+      and `glibc` depend on the CPU and are built once for `cortexa57`
+    - >-
+      The kernel and bootloader are machine specific, so they are rebuilt
+      for the new board, not only the image
+    - >-
+      `MACHINE` only enters the signatures of machine specific tasks, so the
+      `cortexa57`, `all` and native outputs are reused
+  note: >-
+    `bitbake -e busybox | grep ^PACKAGE_ARCH=` shows `cortexa57`; for
+    `linux-yocto` it shows `qemuarm64`.
+
+- title: Where Board Settings Belong
+  question: >-
+    You are bringing up a custom board. It uses the serial console `ttyS2`
+    and must boot the vendor's kernel from the `linux-vendor` recipe instead
+    of `linux-yocto`. Where do these two settings belong?
+  choices:
+    - >-
+      In the image recipe, through `SERIAL_CONSOLES` and an `IMAGE_INSTALL`
+      entry for `linux-vendor`
+    - >-
+      In the distro configuration, because the distro chooses which kernel
+      and console each image will use
+    - >-
+      In `conf/machine/<board>.conf` of the BSP layer, with `SERIAL_CONSOLES`
+      and `PREFERRED_PROVIDER_virtual/kernel`
+    - >-
+      In a `linux-vendor` bbappend, which sets the console and marks the
+      recipe as the kernel to use for the board
+  ans: [2]
+  explanation:
+    - >-
+      Board specific settings such as the kernel image type, serial consoles,
+      machine features and the preferred kernel provider live in the machine
+      configuration file of the BSP layer
+    - >-
+      The image recipe chooses which packages go into the rootfs; the kernel
+      is selected through `virtual/kernel`, not installed like an application
+    - >-
+      Distro configuration sets build policy shared by all boards, not
+      settings that depend on the board
+    - >-
+      The BSP layer does hold the kernel recipe with the board's default
+      configuration, but which kernel provider to use is chosen by the
+      machine configuration, not by the recipe itself
+  note: 'Slides "Need for Machine Configuration" and "Sample Machine Configuration".'
+
+- title: Switching Package Format
+  question: >-
+    An image was built with `PACKAGE_CLASSES = "package_rpm"` and the shared
+    state cache is kept. You change it to the setting below and rebuild.
+    What happens for a recipe such as `busybox`?
+  code: |-
+    PACKAGE_CLASSES = "package_deb"
+  choices:
+    - >-
+      All its tasks run again, because a change in `local.conf` changes the
+      signature of every task of every recipe
+    - >-
+      Earlier tasks are restored via `_setscene` tasks, and only the deb
+      packaging task actually runs
+    - >-
+      The source is unpacked again and only compile is skipped, because the
+      compiled objects are restored from the cache
+    - >-
+      Its rpm packages are converted to deb, so no task of `busybox` runs and
+      only the image is rebuilt
+  ans: [1]
+  explanation:
+    - >-
+      Each task's signature is computed from its inputs; the tasks up to
+      packaging do not depend on `PACKAGE_CLASSES`, so their signatures match
+      and their output is restored from the cache
+    - >-
+      The deb packaging task has never run before, so there is no saved output
+      for it and it runs for real
+    - >-
+      Only tasks whose inputs include the changed variable get a new signature;
+      the rest are not affected
+    - >-
+      Yocto does not convert rpm files to deb; it builds the deb packages from
+      the restored packaging data
+    - >-
+      When output is restored from the cache the source is not even unpacked,
+      so no unpack, configure or compile runs

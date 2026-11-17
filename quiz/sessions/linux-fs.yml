@@ -1,0 +1,122 @@
+title: GNU/Linux File System
+info: |
+  Scenario based multiple-choice questions for the "File System" session.
+  Each question has exactly one correct answer.
+---
+- title: Checking a Binary's Architecture
+  question: >-
+    A program you built for an ARM board fails to run there. On your laptop
+    you want to find out what kind of binary it is, without running it.
+    Which approach works, and why?
+  choices:
+    - >-
+      Look at its name, because a binary for ARM must end in an extension
+      such as `.arm`
+    - >-
+      Run `ls -l` on it, because the permission bits differ between ARM and
+      x86 binaries
+    - >-
+      Run `cat` on it, because the first line of every binary names the
+      processor it was built for
+    - >-
+      Run `file` on it, because it identifies the type from the contents,
+      such as `ELF 64-bit ... x86-64` or `ARM aarch64`
+  ans: [3]
+  explanation:
+    - >-
+      The file system has no concept of extensions, so the name says nothing
+      reliable about the contents
+    - >-
+      `file` inspects the contents and reports the type, including the
+      processor architecture of a program
+    - >-
+      `ls -l` shows permissions, not the architecture, and `cat` on a binary
+      prints control characters that can corrupt the terminal
+
+- title: Where Variable Data Belongs
+  question: >-
+    An application you are packaging writes its log file into
+    `/usr/share/myapp/`. On some systems `/usr` is a read-only partition, and
+    the application fails to start there. Where should it write its log, and
+    why?
+  choices:
+    - >-
+      Under `/etc/myapp/`, because everything an application changes while
+      running belongs with its configuration
+    - >-
+      Under `/usr/local/myapp/`, because `/usr/local` is not managed by the
+      package manager and is always writable
+    - >-
+      Under `/var/log/`, because `/usr` is meant for static files, while data
+      that changes at run time belongs in `/var`
+    - >-
+      Under `/bin`, because it is on the root file system, which is always
+      mounted read-write
+  ans: [2]
+  explanation:
+    - >-
+      The layout separates files by how they are used: `/usr` holds only
+      static files, so it can be read-only or shared over NFS
+    - '`/var` holds variable data such as logs, and is often a separate partition'
+    - >-
+      `/etc` is for configuration files, `/bin` for programs, and `/usr/local`
+      for software not managed by the package manager; none of them is meant
+      for logs
+
+- title: Links After Moving a Directory Tree
+  question: >-
+    Inside a project directory, `doc/` has two symbolic links to
+    `src/lib.c`, created as shown. The whole project directory is then moved
+    to another place. Which links still work?
+  code: |-
+    cd /home/user/project/doc
+    ln -s ../src/lib.c rel-link
+    ln -s /home/user/project/src/lib.c abs-link
+    mv /home/user/project /home/user/archive/project
+  choices:
+    - 'Both, because `mv` updates the targets of all links in the directory'
+    - 'Only `rel-link`, because its path is resolved from where the link is'
+    - 'Only `abs-link`, because an absolute path is valid from any directory'
+    - 'Neither, because a moved symbolic link always loses its target'
+  ans: [1]
+  explanation:
+    - >-
+      A symbolic link stores a path. A relative path is resolved from the
+      directory containing the link, so `../src/lib.c` still finds the file
+      after the whole tree moves
+    - >-
+      `abs-link` still points to `/home/user/project/src/lib.c`, which no
+      longer exists, so it is broken
+    - >-
+      This matters whenever a directory tree is copied or moved as a whole,
+      for example a root filesystem built in one directory and used elsewhere
+
+- title: Quoting the find Pattern
+  question: >-
+    You are at the top of a source tree that has `foo.bb` in the current
+    directory and `bar.bb` in a sub-directory. `find . -name *.bb` prints
+    only `./foo.bb`. Why?
+  choices:
+    - >-
+      `find` searches sub-directories only when the `-type d` test is also
+      given
+    - >-
+      `-name` matches only files in the starting directory; `-path` is
+      needed for sub-directories
+    - >-
+      The shell expands `*.bb` to `foo.bb` before `find` runs, so `find`
+      searches for that exact name
+    - >-
+      `find` stops at the first match unless the `-o` option is given to
+      continue searching
+  ans: [2]
+  explanation:
+    - >-
+      Wildcards are expanded by the shell before the command starts, so `find`
+      receives `-name foo.bb`
+    - >-
+      Quoting the pattern, `find . -name "*.bb"`, passes `*.bb` to `find`,
+      which then matches it against every file in the tree
+    - >-
+      `find` always searches sub-directories and does not stop at the first
+      match; `-o` combines tests with OR

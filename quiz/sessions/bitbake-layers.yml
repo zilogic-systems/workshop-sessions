@@ -1,0 +1,117 @@
+title: BitBake with Layers
+info: |
+  Scenario based multiple-choice questions for the "BitBake with Layers" session.
+  Each question has exactly one correct answer.
+---
+- title: Customizing a Vendor Recipe
+  question: >-
+    A BSP vendor's layer has a recipe that needs a one-line change for your
+    product. The vendor will not accept the change, and you will keep pulling
+    new releases of their layer. Where should the change live?
+  choices:
+    - >-
+      In the vendor's recipe itself, with the change recorded in your
+      project notes
+    - >-
+      In a `.bbappend` placed next to the vendor's recipe, inside the vendor
+      layer
+    - >-
+      In a variable assignment in `conf/bblayers.conf`, next to the layer
+      list
+    - >-
+      In a `.bbappend` for that recipe, placed in your own custom layer
+  ans: [3]
+  explanation:
+    - >-
+      An append file is processed after the recipe of the same name, can add
+      to or modify it, and need not be in the same layer as the recipe
+    - >-
+      Keeping it in a local custom layer leaves the vendor layer untouched, so
+      a new vendor release does not wipe out the customization
+    - >-
+      Editing the vendor recipe, or adding files inside the vendor layer,
+      changes its source and is lost or conflicts on the next update
+    - >-
+      A variable in `bblayers.conf` is configuration seen by every recipe; it
+      cannot replace a task of one recipe
+
+- title: Recipe Not Found
+  question: >-
+    You created `meta-burger` with `conf/layer.conf` and `burger.bb`, exactly
+    as on the slides, but `bitbake burger` reports that nothing provides
+    `burger`. Which omission is the most likely cause?
+  choices:
+    - '`meta-burger` was not added to `BBLAYERS` in `conf/bblayers.conf`'
+    - '`BBPATH` was not exported in the shell with the layer path'
+    - '`burger` was not listed in `BBFILE_COLLECTIONS` of `meta`'
+    - '`DEPENDS = "burger"` was not added to the omelet recipe'
+  ans: [0]
+  explanation:
+    - >-
+      `conf/bblayers.conf` lists the layers to process, through `BBLAYERS`;
+      a layer not listed there is never read, so its `layer.conf` and recipes
+      are invisible
+    - >-
+      Exporting `BBPATH` makes things worse: BitBake then does not read
+      `conf/bblayers.conf` at all
+    - >-
+      Each layer registers its own collection in its own `layer.conf`, and
+      `DEPENDS` orders builds but does not make a recipe visible
+
+- title: Layer Listed but Recipes Ignored
+  question: >-
+    `meta-burger` is listed in `BBLAYERS` and `burger.bb` sits at the top of
+    the layer, but BitBake still does not find the recipe. The layer's
+    `conf/layer.conf` contains only the following. What is missing?
+  code: |-
+    BBPATH .= ":${LAYERDIR}"
+
+    BBFILE_COLLECTIONS += "burger"
+    BBFILE_PATTERN_burger := "^${LAYERDIR}/"
+  choices:
+    - 'A `BBLAYERS` line that names the layer itself'
+    - 'A `BBFILES` entry matching the layer''s recipe files'
+    - 'A `recipes` directory added to `BBPATH` for the recipe'
+    - 'A `BBFILE_PATTERN` entry that names `burger.bb`'
+  ans: [1]
+  explanation:
+    - >-
+      `BBFILES` specifies the location of recipes; the slides add
+      `$\{LAYERDIR}/*.bb $\{LAYERDIR}/*.bbappend` to it
+    - >-
+      `BBPATH` is only the search path for config and class files, used by
+      `include` and `inherit`, not for recipes
+    - >-
+      `BBLAYERS` belongs in `conf/bblayers.conf`, and `BBFILE_PATTERN` is a
+      pattern for the layer directory, not a list of recipe names
+
+
+- title: Finding bitbake.conf with Layers
+  question: >-
+    In the lunch project, `bitbake.conf` lives in `meta/conf/`, and
+    `conf/bblayers.conf` never mentions it. How does BitBake find it?
+  choices:
+    - >-
+      It reads `conf/bitbake.conf` from the current directory before reading
+      any layer
+    - >-
+      It searches every directory listed in `BBFILES` for a `conf`
+      subdirectory
+    - >-
+      Each layer's `layer.conf` includes `bitbake.conf` from that layer
+      directly
+    - >-
+      After all `layer.conf` files are read, it searches `BBPATH`, which
+      `meta` extended
+  ans: [3]
+  explanation:
+    - >-
+      Order of processing: `conf/bblayers.conf` sets `BBLAYERS`, then each
+      layer's `conf/layer.conf` is read and extends `BBPATH` and `BBFILES`
+    - >-
+      Only then is `conf/bitbake.conf` searched in `BBPATH` and read; `meta`
+      added its own directory to `BBPATH`, so it is found there
+    - >-
+      `BBFILES` lists recipes, and `layer.conf` does not include
+      `bitbake.conf` itself
+  note: 'Slide "Layer Config. Processing"'

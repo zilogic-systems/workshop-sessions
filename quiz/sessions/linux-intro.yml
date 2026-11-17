@@ -1,0 +1,101 @@
+title: Introduction to GNU/Linux
+info: |
+  Scenario based multiple-choice questions for the "Introduction to GNU/Linux" session.
+  Each question has exactly one correct answer.
+---
+- title: Relative Path Stops Working
+  question: >-
+    In `/home/user/project` the command `cat docs/readme.txt` prints the file.
+    You then `cd src` and run exactly the same command, and it fails with
+    "No such file or directory". The file was not moved. Why?
+  choices:
+    - >-
+      `cat` can only open files in the directory where the shell was first
+      started, which is the home directory
+    - >-
+      A relative path is looked up from the current working directory, which
+      is now `/home/user/project/src`
+    - >-
+      After a `cd`, the shell needs the `-r` option to read files that are
+      in other directories
+    - >-
+      `docs/readme.txt` is an absolute path, so it always points to
+      `/docs/readme.txt` at the top of the tree
+  ans: [1]
+  explanation:
+    - >-
+      A path that does not start with `/` is relative, and is resolved from the
+      current working directory (`pwd`)
+    - >-
+      From `src` the path means `/home/user/project/src/docs/readme.txt`, which
+      does not exist; `../docs/readme.txt` or the absolute path
+      `/home/user/project/docs/readme.txt` works from anywhere
+    - 'Only a path that starts with `/` is absolute'
+
+- title: Combining Wildcards
+  question: >-
+    A directory contains `log.txt`, `log1.txt`, `log10.txt` and
+    `catalog.txt`. Which command removes `log1.txt` and `log10.txt` but keeps
+    the other two files?
+  choices:
+    - '`rm log*.txt`'
+    - '`rm log??.txt`'
+    - '`rm *log?.txt`'
+    - '`rm log?*.txt`'
+  ans: [3]
+  explanation:
+    - >-
+      `?` matches exactly one character and `*` matches any characters, zero
+      or more times, so `log?*.txt` needs at least one character after `log`
+    - '`log*.txt` also matches `log.txt`, because `*` can match nothing'
+    - >-
+      `log??.txt` needs exactly two characters (only `log10.txt`), and
+      `*log?.txt` needs exactly one (only `log1.txt`)
+
+- title: Removing a Directory
+  question: >-
+    `rm notes.txt` works, but `rm build` fails with "Is a directory", where
+    `build` is a directory full of files. What is the reason, and the command
+    that removes it?
+  choices:
+    - >-
+      A directory can only be removed by root; `sudo rm build` is needed
+      because directories belong to the system
+    - >-
+      `rm` refuses to delete a directory that is not empty; the files inside
+      must be removed one by one first
+    - >-
+      `rm` acts on a directory and its contents only when asked to work
+      recursively, with `rm -r build`
+    - >-
+      The name `build` is taken as an option, so it has to be written as
+      `rm build/` with a trailing slash
+  ans: [2]
+  explanation:
+    - >-
+      Acting on a directory means acting on everything inside it, so commands
+      like `rm` and `cp` do it only with `-r` (recursive)
+    - >-
+      `rm -r` removes the files and sub-directories inside for you; root is
+      not needed for directories you own
+    - '`build` does not start with `-`, so it is an argument, not an option'
+
+- title: Copying Into an Existing Directory
+  question: >-
+    You run `cp -r meta-foo layers` twice in different setups. In the first,
+    `layers` does not exist yet; in the second, `layers` is an existing
+    directory. Where does the copy of `meta-foo` end up in each case?
+  choices:
+    - 'In both cases the contents of `meta-foo` end up directly in `layers`'
+    - '`layers` is created as the copy first; then `cp` fails, as `layers` exists'
+    - 'In both cases the copy ends up as `layers/meta-foo`'
+    - 'The copy is `layers` itself first, and `layers/meta-foo` second'
+  ans: [3]
+  explanation:
+    - >-
+      When the destination does not exist, `cp -r` creates it as the copy, so
+      `layers` holds the files of `meta-foo`
+    - >-
+      When the destination is an existing directory, the source is copied into
+      it under its own name, giving `layers/meta-foo`
+    - '`mv` follows the same rule, renaming or moving into the directory'

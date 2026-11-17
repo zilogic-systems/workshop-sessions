@@ -1,0 +1,42 @@
+# quiz.yaml - combined documents.
+# Each entry produces <id>.asciidoc and <id>-key.asciidoc from the listed question files,
+# with the questions in the order listed. Edit this file, then run "make".
+documents:
+  - id: linux
+    title: Linux
+    sources:
+      - sessions/linux-intro.yml
+      - sessions/linux-fs.yml
+      - sessions/linux-min-shell.yml
+
+  - id: review1
+    title: Review 1
+    sources:
+      - sessions/autotools.yml
+      - sessions/manual-rootfs.yml
+
+  - id: review2
+    title: Review 2
+    sources:
+      - sessions/debian-packaging.yml
+      - sessions/bitbake-intro.yml
+
+  - id: review3
+    title: Review 3
+    sources:
+      - sessions/bitbake-rootfs.yml
+      - sessions/bitbake-layers.yml
+      - sessions/bitbake-data-model.yml
+
+  - id: review4
+    title: Review 4
+    sources:
+      - sessions/yocto-intro.yml
+      - sessions/yocto-getting-started.yml
+
+  - id: review5
+    title: Review 5
+    sources:
+      - sessions/yocto-customization.yml
+      - sessions/yocto-internals.yml
+      - sessions/yocto-app-dev.yml

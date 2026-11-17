@@ -1,0 +1,99 @@
+title: BitBake Introduction
+info: |
+  Scenario based multiple-choice questions for the "BitBake Introduction" session.
+  Each question has exactly one correct answer.
+---
+- title: Why Make Re-runs Everything
+  question: >-
+    With the Makefile below, every `make` run downloads, extracts, configures
+    and compiles bash again, even when nothing changed. What is the underlying
+    reason?
+  code: |-
+    fetch:
+    	cd ~/yp/dl; wget -c http://ftp.gnu.org/gnu/bash/bash-4.3.tar.gz
+
+    unpack: fetch
+    	mkdir -p ~/yp/make
+    	cd ~/yp/make; tar -x -f ~/yp/dl/bash-4.3.tar.gz
+
+    configure: unpack
+    	cd $(BDIR); ./configure --prefix=/usr ...
+  choices:
+    - '`make` compares checksums of the commands, and the `cd` makes them differ each run'
+    - '`make` re-runs every rule whenever a variable such as `BDIR` is defined in the file'
+    - '`make` cannot see dependencies on files outside the directory it was started in'
+    - '`make` decides by file timestamps, but no rule creates a file named after its target'
+  ans: [3]
+  explanation:
+    - >-
+      `make` re-runs a rule when its target file is missing or older than its
+      prerequisites; `fetch`, `unpack` and `configure` are never created as
+      files, so they are always out of date
+    - >-
+      Naming real files is awkward here: the download is a non-local
+      dependency, and steps like extracting or configuring produce many
+      output files, some not known beforehand
+    - >-
+      `make` tracks only timestamps; it neither checksums commands nor reacts
+      to variables (which is why variable and rule changes go unnoticed)
+  note: 'Slides: Limitations, Non-Local Dependencies, Multiple Output Files'
+
+- title: Task Ordering Within a Recipe
+  question: >-
+    `omelet.bb` declares its tasks as shown (note: no `after`). With an empty
+    `tmp`, you run `bitbake omelet -c cook`. What does `tmp/omelet.txt`
+    contain afterwards?
+  code: |-
+    do_get() {
+        echo ${PN}: egg > ${TMPDIR}/omelet.txt
+        echo ${PN}: pepper >> ${TMPDIR}/omelet.txt
+    }
+    addtask get
+
+    do_cook() {
+        echo ${PN}: fry >> ${TMPDIR}/omelet.txt
+        echo ${PN}: ready >> ${TMPDIR}/omelet.txt
+    }
+    addtask cook
+  choices:
+    - 'Only the `fry` and `ready` lines, because `do_get` was never run'
+    - 'All four lines, because tasks run in the order they appear in the recipe'
+    - 'All four lines, because tasks named `do_get` always run before other tasks'
+    - 'Nothing, because BitBake refuses to run `do_cook` before `do_get` is done'
+  ans: [0]
+  explanation:
+    - >-
+      `-c cook` runs `do_cook` and the tasks it depends on; without
+      `addtask cook after do_get` there is no dependency, so only `do_cook`
+      runs and `>>` creates the file with just its two lines
+    - >-
+      BitBake does not infer order from the position in the file or from
+      task names; ordering is declared with `addtask ... after`
+  note: 'Slide: Ordering of Tasks'
+
+
+- title: Cross-Recipe Dependency
+  question: >-
+    `bitbake sandwich -c cook` fails from a clean `tmp` because `bread.txt`
+    and `omelet.txt` are missing. A teammate adds only the line below to
+    `sandwich.bb` (no `deptask` flag anywhere). What happens on the next run
+    from a clean `tmp`?
+  code: |-
+    DEPENDS = "bread omelet"
+  choices:
+    - 'It works, as all tasks of the recipes in `DEPENDS` run before any `sandwich` task'
+    - 'It still fails, as no `sandwich` task is told which task of those recipes to wait for'
+    - 'It fails with a parse error, as `DEPENDS` is only valid together with `deptask`'
+    - 'It works partly, as only the first task, `do_get`, of `bread` and `omelet` is run'
+  ans: [1]
+  explanation:
+    - >-
+      `DEPENDS` only names the recipes; the `deptask` flag says which task of
+      those recipes must be executed first, and for which task of this recipe
+    - >-
+      `do_get[deptask] = "do_cook"` makes `sandwich`'s `do_get` wait for
+      `do_cook` of `bread` and `omelet`
+    - >-
+      `DEPENDS` on its own is just a variable; it is not an error, it simply
+      creates no task dependency here
+  note: 'Slides: Make Sandwich, Variable and Task Flags'

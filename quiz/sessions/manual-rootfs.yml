@@ -1,0 +1,159 @@
+title: Manual Root Filesystem
+info: |
+  Scenario based multiple-choice questions for the "Manual Root Filesystem" session.
+  Each question has exactly one correct answer.
+---
+- title: Rootfs Changes Not Visible
+  question: >-
+    You copied a new program into `~/mr/rootfs/usr/bin` and booted with
+    `run-qemu.sh`, but the program is not there in the emulated system. What
+    is the most likely cause?
+  choices:
+    - >-
+      The kernel caches the old root filesystem and needs `rw` removed from
+      `-append` to reread it
+    - >-
+      Programs in `/usr/bin` are only visible after `/bin` has been linked to
+      `/usr/bin` in the rootfs
+    - >-
+      Qemu only mounts the `rootfs` directory after a full shutdown of the
+      previous emulated system
+    - >-
+      Qemu boots `disk.img`, which must be rebuilt with `genext2fs` after
+      each change
+  ans: [3]
+  explanation:
+    - >-
+      `~/mr/rootfs` is only the staging directory; `genext2fs -d ~/mr/rootfs`
+      packs it into `disk.img`, which is what `-hda` attaches
+    - 'That is why each lab stage ends with "Recreate Disk Image"'
+    - '`rw` only makes the root filesystem writable; it has no caching effect'
+
+- title: Hello World as the First Process
+  question: >-
+    In the first lab the rootfs holds a single file: the statically linked
+    `hello` program, copied to `/bin/sh`. There is no `/sbin/init`. What
+    happens when the kernel boots with this disk?
+  code: |-
+    mkdir -p ~/mr/rootfs/bin
+    cp hello ~/mr/rootfs/bin/sh
+  choices:
+    - >-
+      With no `/sbin/init`, the kernel runs `/bin/sh`, so "Hello World"
+      is printed every second
+    - >-
+      The kernel stops with an error, because it cannot start user space
+      without an `/sbin/init` program
+    - >-
+      The kernel starts `/bin/sh`, which fails because a shell needs
+      `/dev` and `/tmp` to exist first
+    - >-
+      The kernel searches the filesystem and runs whichever executable it
+      finds first, whatever its name
+  ans: [0]
+  explanation:
+    - >-
+      After mounting the root filesystem the kernel executes `/sbin/init`; if
+      that is not found it tries `/bin/sh`
+    - >-
+      The kernel runs whatever program is at that path, and here it is
+      `hello`, not a shell
+    - >-
+      `/dev` and `/tmp` were added later for bash; `hello` does not need them,
+      and the kernel does not search for executables by content
+
+- title: Why Hello Was Linked Statically
+  question: >-
+    The `hello` rootfs worked with no `/lib` directory at all. A trainee
+    rebuilds `hello` without `-static` and boots the same rootfs. What
+    happens?
+  code: |-
+    arm-linux-gnueabi-gcc hello.c -o hello
+  choices:
+    - >-
+      It works as before, because `printf()` and `sleep()` are compiled in
+      from the toolchain either way
+    - >-
+      It works as before, because the kernel provides the C library functions
+      to the first process
+    - >-
+      It fails, because the program now needs `libc.so.6` and the dynamic
+      linker, and neither is in the rootfs
+    - >-
+      It fails, because without `-static` the toolchain produces an x86
+      binary instead of an ARM one
+  ans: [2]
+  explanation:
+    - >-
+      `-static` puts all library functions into the executable, so nothing
+      else is needed in the rootfs
+    - >-
+      A dynamically linked program needs the shared libraries and
+      `ld-linux.so.3` at run time; this is why bash needed them copied
+    - >-
+      The architecture comes from the `arm-linux-gnueabi-` compiler, not from
+      `-static`, and the kernel does not supply libc
+
+- title: Bash Exists but Cannot Run
+  question: >-
+    You installed bash, linked it to `/bin/sh`, created `/dev` and `/tmp`, and
+    copied `libc.so.6` (the only library listed by
+    `arm-linux-gnueabi-readelf -d`). On boot the kernel reports it cannot run
+    `/bin/sh`: "No such file or directory". What is still missing?
+  choices:
+    - >-
+      The symbolic link must point to `~/mr/rootfs/usr/bin/bash`, not to
+      `/usr/bin/bash`
+    - >-
+      The `ls` command from coreutils, which bash runs at startup to list
+      its directories
+    - >-
+      A copy of `libc.so.6` in `/usr/lib`, because bash was configured with
+      `--prefix=/usr`
+    - >-
+      The dynamic linker `ld-linux.so.3`, which every dynamically linked
+      program needs to start
+  ans: [3]
+  explanation:
+    - >-
+      Any program using shared libraries is started by the dynamic linker;
+      if it is missing the program cannot be executed even though it exists
+    - >-
+      The link target is resolved inside the target's root filesystem, so
+      `/usr/bin/bash` is correct
+    - >-
+      `/lib` is a standard library location, and bash does not depend on
+      `ls`
+  note: >-
+    the exact error text is not on the slides; it follows from the "Copy the
+    Dependencies (2)" slide
+
+- title: less Cannot Find ncurses
+  question: >-
+    You built `libncurses` and installed it with `DESTDIR=~/mr/rootfs`. Yet
+    `./configure` for `less` still fails with a missing ncurses library. Which
+    change fixes it?
+  choices:
+    - >-
+      Install the `libncurses-dev` package on the laptop with `apt`, so that
+      the compiler finds the library
+    - >-
+      Reconfigure `less` with `--prefix=$HOME/mr/rootfs/usr`, so that it
+      searches that directory for libraries
+    - >-
+      Pass `CPPFLAGS="-I $ROOTFS/usr/include"` and `LDFLAGS="-L
+      $ROOTFS/usr/lib"` to the `configure` script
+    - >-
+      Run `make install DESTDIR=~/mr/rootfs` for `less` before running its
+      `configure` script again
+  ans: [2]
+  explanation:
+    - >-
+      The ncurses headers and library are in the rootfs, which is not on the
+      cross compiler's standard search path
+    - >-
+      `-I` adds a preprocessor (header) path and `-L` a linker path;
+      `configure` accepts them as `VAR=VALUE` arguments
+    - >-
+      A host package is built for x86, not ARM, and `--prefix` sets the
+      program's run-time location, not where it searches for libraries

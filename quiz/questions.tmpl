@@ -1,0 +1,38 @@
+{#- Complete AsciiDoc quiz document from a quiz YAML file.
+    Context: title, questions = list of {title, question, code?, choices, ans}. -#}
+{% set ns = namespace(multi=false) %}{% for q in questions %}{% if q.ans | length > 1 %}{% set ns.multi = true %}{% endif %}{% endfor -%}
+= {{ title | default('Untitled') }} Quiz
+Zilogic Systems
+:data-uri:
+
+== About This Quiz
+
+=== Instructions
+
+  * {{ questions | length }} scenario based multiple-choice questions
+
+  * {{ 'Some questions have more than one correct answer, select all that apply' if ns.multi else 'Each question has exactly one correct answer' }}
+
+== Questions
+
+{% for q in questions -%}
+=== {{ q.title | default('Question ' ~ loop.index) }}
+
+{{ q.question | wordwrap(72, false, none, false) }}
+
+{% if q.code -%}
+[source,python]
+------
+{{ q.code | trim }}
+------
+
+{% endif -%}
+{% if q.ans | length > 1 -%}
+Select all that apply.
+
+{% endif -%}
+[loweralpha]
+{% for c in q.choices -%}
+{{ ('. ' ~ c) | wordwrap(72, false, '\n  ', false) }}
+{% endfor %}
+{% endfor -%}
