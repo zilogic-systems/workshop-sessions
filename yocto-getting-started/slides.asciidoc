@@ -234,7 +234,7 @@ $ bitbake -s | grep <package>
 * We can enable building a package by adding below line to local.conf
 
 ------
-IMAGE_INSTALL += <package>
+IMAGE_INSTALL:append = <package>
 ------
 
 === Need for Layer
