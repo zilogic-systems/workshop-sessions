@@ -3,29 +3,6 @@ info: |
   Scenario based multiple-choice questions for the "Debian Packaging" session.
   Each question has exactly one correct answer.
 ---
-- title: Package or Tarball
-  question: >-
-    Last year a tool was installed on your devices by extracting `tool.tar.gz`
-    into `/`. Now it must be removed cleanly. What makes this harder than
-    removing the same tool installed from a `.deb`?
-  choices:
-    - 'Files extracted by `tar` are owned by root, so they cannot be deleted later'
-    - 'Nothing records which files the archive installed, so they must be found by hand'
-    - 'A tar archive installs its files as hard links into existing system files'
-    - 'Removing extracted files needs the original archive to be extracted again first'
-  ans: [1]
-  explanation:
-    - >-
-      The package manager keeps track of installed packages and their files,
-      so `dpkg -r tool` removes exactly what was installed
-    - >-
-      A tar archive is simply extracted; afterwards the system has no record
-      of which files came from it
-    - >-
-      Ownership is not the issue (root can delete any file), and `tar` does not
-      create hard links into system files or need the archive for removal
-  note: 'Slides: Distributing Software, Install and Remove'
-
 - title: Installing a Package with Missing Dependency
   question: >-
     `abc_1.0.0_all.deb` declares a dependency on `def`, which is not installed.
@@ -50,25 +27,6 @@ info: |
       Automatically fetching dependencies is what `apt-get` does, using a
       repository
   note: 'Slide: Dependencies'
-
-- title: Looking Inside a .deb
-  question: >-
-    You received `xyz_1.0.0_all.deb` and want to check which packages it
-    depends on, without installing it. You extract it with `ar x
-    xyz_1.0.0_all.deb`. Where do you look?
-  choices:
-    - 'In `control.tar.gz`, which holds the name, version and dependencies'
-    - 'In `data.tar.gz`, which holds the files and the list of dependencies'
-    - 'In `debian-binary`, which lists the packages this one needs'
-    - 'In the `ar` archive header, which records each package''s dependencies'
-  ans: [0]
-  explanation:
-    - >-
-      `control.tar.gz` carries the meta information: name, version,
-      dependencies, description, etc.
-    - '`data.tar.gz` contains only the files to be installed'
-    - '`debian-binary` holds the version of the `.deb` file format'
-  note: 'Slide: Dissecting a Package'
 
 - title: Repo Added, Package Not Found
   question: >-

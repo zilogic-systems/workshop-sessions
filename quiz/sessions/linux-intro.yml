@@ -52,34 +52,6 @@ info: |
       `log??.txt` needs exactly two characters (only `log10.txt`), and
       `*log?.txt` needs exactly one (only `log1.txt`)
 
-- title: Removing a Directory
-  question: >-
-    `rm notes.txt` works, but `rm build` fails with "Is a directory", where
-    `build` is a directory full of files. What is the reason, and the command
-    that removes it?
-  choices:
-    - >-
-      A directory can only be removed by root; `sudo rm build` is needed
-      because directories belong to the system
-    - >-
-      `rm` refuses to delete a directory that is not empty; the files inside
-      must be removed one by one first
-    - >-
-      `rm` acts on a directory and its contents only when asked to work
-      recursively, with `rm -r build`
-    - >-
-      The name `build` is taken as an option, so it has to be written as
-      `rm build/` with a trailing slash
-  ans: [2]
-  explanation:
-    - >-
-      Acting on a directory means acting on everything inside it, so commands
-      like `rm` and `cp` do it only with `-r` (recursive)
-    - >-
-      `rm -r` removes the files and sub-directories inside for you; root is
-      not needed for directories you own
-    - '`build` does not start with `-`, so it is an argument, not an option'
-
 - title: Copying Into an Existing Directory
   question: >-
     You run `cp -r meta-foo layers` twice in different setups. In the first,

@@ -3,42 +3,6 @@ info: |
   Scenario based multiple-choice questions for the "Autotools" session.
   Each question has exactly one correct answer.
 ---
-- title: Portable Networking Library
-  question: >-
-    Your C library has a fallback `memcpy()` guarded by OS macros. It must now
-    also build on a new OS, "NanoBSD", which has no `memcpy()`. A colleague
-    proposes adding `|| defined(NANOBSD)` to the condition. Why is a
-    `configure`-generated `HAVE_MEMCPY` macro a better guard?
-  code: |-
-    #if defined(TINYBSD) || defined(USOLARIS)
-    void *memcpy(void *dst, const void *src, size_t n) { ... }
-    #endif
-  choices:
-    - >-
-      It is faster, because `configure` checks the macro once instead of the
-      compiler checking it in every file
-    - >-
-      It lets `configure` copy the fallback `memcpy()` into the C library of
-      the systems that lack it
-    - >-
-      It tests for the function itself, so any later OS without `memcpy()`
-      gets the fallback with no source change
-    - >-
-      It lets `configure` refuse to build on operating systems it has no
-      `#if defined(...)` entry for
-  ans: [2]
-  explanation:
-    - >-
-      With `#ifndef HAVE_MEMCPY` the code depends on whether the feature exists,
-      not on the OS name, so it is future proof
-    - >-
-      With OS macros, the condition has to be edited every time a new OS is
-      supported
-    - >-
-      `configure` only records the probe result in `config.h`; it does not
-      change the system's C library or reject unknown OSes, and speed is not
-      the point
-
 - title: How configure Detects a Function
   question: >-
     Running `./configure` on a system produces `#define HAVE_MEMCPY` in
@@ -68,33 +32,6 @@ info: |
       Grepping a header or trusting the compiler version does not prove the
       function can actually be compiled and linked on this system
   note: 'Slides "Feature Probing" and "Autotools" in Automatic Feature Selection'
-
-- title: Where a configure Option Goes
-  question: >-
-    You configure bash with `./configure --enable-history=no` and build it.
-    How does the bash C code learn that history support was disabled?
-  choices:
-    - >-
-      `configure` deletes the history source files, so the code that uses
-      them is never compiled
-    - >-
-      The `HISTORY` macro is left undefined in the generated `config.h`, and
-      the code checks that macro
-    - >-
-      The option is saved in an environment variable that bash reads each
-      time it starts up
-    - >-
-      `configure` edits the bash source and comments out every call into the
-      history code
-  ans: [1]
-  explanation:
-    - >-
-      Manual selections are recorded in `config.h` just like automatic probe
-      results, and the code uses `#if` on those macros
-    - >-
-      The source tree is not modified, and nothing is decided at run time; the
-      choice is fixed at build time
-  note: 'Try Out in Manual Feature Selection: check whether `HISTORY` is defined in `config.h`'
 
 - title: Choosing host and build
   question: >-

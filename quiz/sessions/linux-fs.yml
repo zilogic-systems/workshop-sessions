@@ -33,36 +33,6 @@ info: |
       `ls -l` shows permissions, not the architecture, and `cat` on a binary
       prints control characters that can corrupt the terminal
 
-- title: Where Variable Data Belongs
-  question: >-
-    An application you are packaging writes its log file into
-    `/usr/share/myapp/`. On some systems `/usr` is a read-only partition, and
-    the application fails to start there. Where should it write its log, and
-    why?
-  choices:
-    - >-
-      Under `/etc/myapp/`, because everything an application changes while
-      running belongs with its configuration
-    - >-
-      Under `/usr/local/myapp/`, because `/usr/local` is not managed by the
-      package manager and is always writable
-    - >-
-      Under `/var/log/`, because `/usr` is meant for static files, while data
-      that changes at run time belongs in `/var`
-    - >-
-      Under `/bin`, because it is on the root file system, which is always
-      mounted read-write
-  ans: [2]
-  explanation:
-    - >-
-      The layout separates files by how they are used: `/usr` holds only
-      static files, so it can be read-only or shared over NFS
-    - '`/var` holds variable data such as logs, and is often a separate partition'
-    - >-
-      `/etc` is for configuration files, `/bin` for programs, and `/usr/local`
-      for software not managed by the package manager; none of them is meant
-      for logs
-
 - title: Links After Moving a Directory Tree
   question: >-
     Inside a project directory, `doc/` has two symbolic links to

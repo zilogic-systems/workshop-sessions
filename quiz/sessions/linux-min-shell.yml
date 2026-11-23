@@ -31,28 +31,6 @@ info: |
       the script it reads
     - '`./` does not change the user, and running a file does not open it for writing'
 
-- title: Command Substitution in a Script
-  question: >-
-    A script contains the lines below, and `uname -r` prints `6.8.0`. What
-    does the `echo` print?
-  code: |-
-    kver=$(uname -r)
-    echo "linux-$kver" 'linux-$kver' linux-uname
-  choices:
-    - '`linux-6.8.0 linux-6.8.0 linux-6.8.0`'
-    - '`linux-$(uname -r) linux-$kver linux-uname`'
-    - '`linux-6.8.0 linux-6.8.0 linux-uname`'
-    - '`linux-6.8.0 linux-$kver linux-uname`'
-  ans: [3]
-  explanation:
-    - >-
-      `$(command)` is replaced by the output of the command, so `kver` holds
-      `6.8.0`
-    - >-
-      `$kver` is expanded inside double quotes but not inside single quotes,
-      where `$` loses its special meaning
-    - '`linux-uname` is plain text; only `$(...)` runs a command'
-
 - title: Looping Over Files
   question: >-
     The current directory contains `main.c` and `util.c`. What does this

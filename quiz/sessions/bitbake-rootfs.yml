@@ -3,34 +3,6 @@ info: |
   Scenario based multiple-choice questions for the "Rootfs with BitBake" session.
   Each question has exactly one correct answer.
 ---
-- title: Sharing Autotools Tasks
-  question: >-
-    In Zepto, ten recipes build autotools packages with identical
-    `configure`, `compile` and `install` tasks. Later, a `libc` recipe that
-    only copies files and an image recipe will be added. Where should the
-    shared autotools tasks go?
-  choices:
-    - >-
-      In `base.bbclass`, so that every recipe gets them without any extra
-      line
-    - >-
-      In `classes/autotools.bbclass`, which the autotools recipes `inherit`
-    - >-
-      In `bitbake.conf`, next to `ROOTFS`, so they are defined only once
-    - >-
-      In each recipe as now, but rewritten to use `PN` and `PV`
-  ans: [1]
-  explanation:
-    - >-
-      BitBake allows additional class files that are included selectively
-      with `inherit`, so tasks common to a subset of recipes can be shared
-    - >-
-      `base.bbclass` and `bitbake.conf` reach every recipe, including `libc`
-      and the image, which must not run `./configure` and `make`
-    - >-
-      Using `PN` and `PV` makes the tasks generic, but copying them into each
-      recipe still leaves ten copies to maintain
-
 - title: Extending an Inherited Task
   question: >-
     `bash.bb` inherits `autotools` and needs `/bin/sh` and `/bin/bash`
@@ -63,33 +35,6 @@ info: |
       Redefining a task is allowed and is how a recipe overrides a class
       task when that is really wanted
 
-- title: Fetching Source Safely
-  question: >-
-    A recipe downloads its tarball with a hand-written `wget` in a shell
-    task. Which benefit is gained by switching to `SRC_URI` and the Zepto v3
-    `fetch` task built on BitBake's `Fetcher` module?
-  choices:
-    - >-
-      The downloaded file can be checked for corruption or tampering
-    - >-
-      The source is compiled once and shared by all recipes that need it
-    - >-
-      The download runs on the target board instead of the build host
-    - >-
-      The tarball is stored inside the layer together with its recipe
-  ans: [0]
-  explanation:
-    - >-
-      BitBake's fetcher gives a unified interface for many sources, with
-      checks for corruption and tampering, mirrors and unpacking of various
-      formats
-    - >-
-      It only downloads and unpacks; compiling is still done by each recipe's
-      own tasks
-    - >-
-      Downloads go to `DL_DIR`, not into the layer, and everything runs on the
-      build host
-
 - title: less Needs ncurses
   question: >-
     In Zepto v3, `less` is configured with `-L$\{ROOTFS}/usr/lib` and
@@ -116,36 +61,3 @@ info: |
   note: >-
     The `do_configure[deptask] = "do_install"` line is in the Zepto
     `base.bbclass`, not on the slides.
-
-- title: Why a Toolchain Libraries Recipe
-  question: >-
-    In Zepto v4 a separate `libc` recipe copies
-    `libc.so.6` and `ld-linux.so.3` from the toolchain directory into the
-    rootfs. Without it, `bash` cannot run on the target. Why?
-  choices:
-    - >-
-      bash is a dynamically linked program that needs the dynamic linker and
-      libc at run time
-    - >-
-      bash needs these files to rebuild itself on the target after the
-      first boot
-    - >-
-      The kernel loads these two files before it mounts the root filesystem
-    - >-
-      The autotools `configure` step on the target needs the toolchain
-      libraries
-  ans: [0]
-  explanation:
-    - >-
-      Dynamically linked programs need the dynamic linker and shared
-      libraries such as libc when they run; the application recipes do not
-      install these
-    - >-
-      They come from the cross toolchain, so a separate recipe copies them
-      once for the whole image
-    - >-
-      Nothing is rebuilt or configured on the target, and the kernel does not
-      need user-space libraries to mount the root filesystem
-  note: >-
-    The slide only says that a separate recipe copies libraries from the
-    toolchain directory; the reason comes from the manual rootfs session.

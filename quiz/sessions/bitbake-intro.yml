@@ -71,7 +71,6 @@ info: |
       task names; ordering is declared with `addtask ... after`
   note: 'Slide: Ordering of Tasks'
 
-
 - title: Cross-Recipe Dependency
   question: >-
     `bitbake sandwich -c cook` fails from a clean `tmp` because `bread.txt`

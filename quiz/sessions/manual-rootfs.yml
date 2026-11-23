@@ -3,32 +3,6 @@ info: |
   Scenario based multiple-choice questions for the "Manual Root Filesystem" session.
   Each question has exactly one correct answer.
 ---
-- title: Rootfs Changes Not Visible
-  question: >-
-    You copied a new program into `~/mr/rootfs/usr/bin` and booted with
-    `run-qemu.sh`, but the program is not there in the emulated system. What
-    is the most likely cause?
-  choices:
-    - >-
-      The kernel caches the old root filesystem and needs `rw` removed from
-      `-append` to reread it
-    - >-
-      Programs in `/usr/bin` are only visible after `/bin` has been linked to
-      `/usr/bin` in the rootfs
-    - >-
-      Qemu only mounts the `rootfs` directory after a full shutdown of the
-      previous emulated system
-    - >-
-      Qemu boots `disk.img`, which must be rebuilt with `genext2fs` after
-      each change
-  ans: [3]
-  explanation:
-    - >-
-      `~/mr/rootfs` is only the staging directory; `genext2fs -d ~/mr/rootfs`
-      packs it into `disk.img`, which is what `-hda` attaches
-    - 'That is why each lab stage ends with "Recreate Disk Image"'
-    - '`rw` only makes the root filesystem writable; it has no caching effect'
-
 - title: Hello World as the First Process
   question: >-
     In the first lab the rootfs holds a single file: the statically linked
@@ -61,38 +35,6 @@ info: |
     - >-
       `/dev` and `/tmp` were added later for bash; `hello` does not need them,
       and the kernel does not search for executables by content
-
-- title: Why Hello Was Linked Statically
-  question: >-
-    The `hello` rootfs worked with no `/lib` directory at all. A trainee
-    rebuilds `hello` without `-static` and boots the same rootfs. What
-    happens?
-  code: |-
-    arm-linux-gnueabi-gcc hello.c -o hello
-  choices:
-    - >-
-      It works as before, because `printf()` and `sleep()` are compiled in
-      from the toolchain either way
-    - >-
-      It works as before, because the kernel provides the C library functions
-      to the first process
-    - >-
-      It fails, because the program now needs `libc.so.6` and the dynamic
-      linker, and neither is in the rootfs
-    - >-
-      It fails, because without `-static` the toolchain produces an x86
-      binary instead of an ARM one
-  ans: [2]
-  explanation:
-    - >-
-      `-static` puts all library functions into the executable, so nothing
-      else is needed in the rootfs
-    - >-
-      A dynamically linked program needs the shared libraries and
-      `ld-linux.so.3` at run time; this is why bash needed them copied
-    - >-
-      The architecture comes from the `arm-linux-gnueabi-` compiler, not from
-      `-static`, and the kernel does not supply libc
 
 - title: Bash Exists but Cannot Run
   question: >-
