@@ -23,7 +23,6 @@ yocto-sessions = 		\
 	bitbake-data-model	\
 	bitbake-intro		\
 	bitbake-layers		\
-	bitbake-packages	\
 	bitbake-rootfs		\
 	debian-packaging	\
 	manual-rootfs		\
@@ -31,7 +30,7 @@ yocto-sessions = 		\
 	yocto-getting-started	\
 	yocto-internals		\
 	yocto-intro		\
-	home-automation
+	yocto-app-dev
 
 kp-sessions =			\
 	devices-intro		\
