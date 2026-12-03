@@ -5,15 +5,15 @@ documents:
   - id: yocto
     title: Yocto Session
     sources:
-      - sessions/autotools.yml
-      - sessions/manual-rootfs.yml
-      - sessions/debian-packaging.yml
-      - sessions/bitbake-intro.yml
-      - sessions/bitbake-data-model.yml
-      - sessions/bitbake-layers.yml
-      - sessions/bitbake-rootfs.yml
-      - sessions/yocto-intro.yml
-      - sessions/yocto-getting-started.yml
-      - sessions/yocto-customization.yml
-      - sessions/yocto-internals.yml
-      - sessions/yocto-app-dev.yml
+      - ../autotools/quiz/autotools.yml
+      - ../manual-rootfs/quiz/manual-rootfs.yml
+      - ../debian-packaging/quiz/debian-packaging.yml
+      - ../bitbake-intro/quiz/bitbake-intro.yml
+      - ../bitbake-data-model/quiz/bitbake-data-model.yml
+      - ../bitbake-layers/quiz/bitbake-layers.yml
+      - ../bitbake-rootfs/quiz/bitbake-rootfs.yml
+      - ../yocto-intro/quiz/yocto-intro.yml
+      - ../yocto-getting-started/quiz/yocto-getting-started.yml
+      - ../yocto-customization/quiz/yocto-customization.yml
+      - ../yocto-internals/quiz/yocto-internals.yml
+      - ../yocto-app-dev/quiz/yocto-app-dev.yml

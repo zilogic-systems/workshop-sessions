@@ -5,38 +5,37 @@ documents:
   - id: linux
     title: Linux
     sources:
-      - sessions/linux-intro.yml
-      - sessions/linux-fs.yml
-      - sessions/linux-min-shell.yml
+      - ../linux-intro/quiz/linux-intro.yml
+      - ../linux-fs/quiz/linux-fs.yml
 
   - id: review1
     title: Review 1
     sources:
-      - sessions/autotools.yml
-      - sessions/manual-rootfs.yml
+      - ../autotools/quiz/autotools.yml
+      - ../manual-rootfs/quiz/manual-rootfs.yml
 
   - id: review2
     title: Review 2
     sources:
-      - sessions/debian-packaging.yml
-      - sessions/bitbake-intro.yml
+      - ../debian-packaging/quiz/debian-packaging.yml
+      - ../debian-packaging/quiz/bitbake-intro.yml
 
   - id: review3
     title: Review 3
     sources:
-      - sessions/bitbake-rootfs.yml
-      - sessions/bitbake-layers.yml
-      - sessions/bitbake-data-model.yml
+      - ../bitbake-rootfs/quiz/bitbake-rootfs.yml
+      - ../bitbake-layers/quiz/bitbake-layers.yml
+      - ../bitbake-data-model/quiz/bitbake-data-model.yml
 
   - id: review4
     title: Review 4
     sources:
-      - sessions/yocto-intro.yml
-      - sessions/yocto-getting-started.yml
+      - ../yocto-intro/quiz/yocto-intro.yml
+      - ../yocto-getting-started/quiz/yocto-getting-started.yml
 
   - id: review5
     title: Review 5
     sources:
-      - sessions/yocto-customization.yml
-      - sessions/yocto-internals.yml
-      - sessions/yocto-app-dev.yml
+      - ../yocto-customization/quiz/yocto-customization.yml
+      - ../yocto-internals/quiz/yocto-internals.yml
+      - ../yocto-app-dev/quiz/yocto-app-dev.yml
