@@ -432,7 +432,7 @@ do_install() {
 [source,shell]
 -----
 cd meta-app/recipes-core/images
-vim core-image-minimal.bbappend
+vim core-image-tiny.bbappend
 -----
 
 [source,shell]
