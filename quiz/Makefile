@@ -5,10 +5,15 @@ ZDECK_HOME ?= /usr/share/zdeck
 ZDECK_CLASS = lecture
 
 STYLE_CLASS = handout
-STYLE_DIR = /usr/share/zdoc
+STYLE_DIR ?= /usr/share/zdoc
 
 .DEFAULT_GOAL := all
 .DELETE_ON_ERROR:
+
+
+ifeq ($(wildcard quiz.yaml),)
+    $(error Custom Error: quiz.yaml is missing. See sample-configs/ for examples.)
+endif
 
 # Combined documents (several .yml files -> one questions file and one key file) are described in
 # documents.yaml. render.py turns that into documents.mk: one rule per document, plus combined_adoc.

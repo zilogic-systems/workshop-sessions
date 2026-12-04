@@ -17,12 +17,33 @@ Zilogic Systems
 {% for q in questions -%}
 === {{ q.title | default('Question ' ~ loop.index) }}
 
+{{ q.question | wordwrap(72, false, none, false) }}
+
+{% if q.code -%}
+[source,python]
+------
+{{ q.code | trim }}
+------
+
+{% endif -%}
+{% if q.ans | length > 1 -%}
+Select all that apply.
+
+{% endif -%}
+[loweralpha]
+{% for c in q.choices -%}
+{{ ('. ' ~ c) | wordwrap(72, false, '\n  ', false) }}
+{% endfor %}
+
+=== {{ q.title | default('Question ' ~ loop.index) }}
+
 *Answer: {% for i in q.ans %}{{ 'abcdefghij'[i] }}{{ ', ' if not loop.last else '' }}{% endfor %}*
 
 {% for e in q.explanation -%}
 {{ ('  * ' ~ e) | wordwrap(72, false, '\n    ', false) }}
 
 {% endfor -%}
+
 {% if q.note -%}
 {{ ('  * Instructor note: ' ~ q.note) | wordwrap(72, false, '\n    ', false) }}
 
