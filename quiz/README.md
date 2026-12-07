@@ -6,10 +6,11 @@ Builds multiple-choice quiz documents, each with a separate answer key, from the
 ## Layout
 
     sessions/<session>.yml   questions for one session
-    config/*.yaml            quiz configurations: which sessions go into which quiz document
-    quiz.yaml                the configuration used by the build (a copy of one file from config/)
+    sample-configs/*.yaml            quiz configurations: which sessions go into which quiz document
+    quiz.yaml                the configuration used by the build (a copy of one file from sample-configs/)
     questions.tmpl, key.tmpl templates for the questions document and the answer key
-    render.py, Makefile      build scripts
+    make.py, render.py       build scripts for rule generation and rendering
+    Makefile                 build targets
 
 ## Requirements
 
@@ -18,9 +19,10 @@ Builds multiple-choice quiz documents, each with a separate answer key, from the
 
 ## Build
 
-1. Choose a configuration from `config/` and copy it as `quiz.yaml`:
+1. Create your own configuration OR choose a configuration from
+   `sample-configs/` and copy it as `quiz.yaml`:
 
-       cp config/yocto-workshop.yaml quiz.yaml
+       cp sample-configs/yocto-workshop.yaml quiz.yaml
 
 2. Build the quiz:
 
@@ -35,7 +37,7 @@ Each document `<id>` listed in `quiz.yaml` produces `<id>.asciidoc` with the que
 Remove the files generated for the current configuration before copying the new one:
 
     make distclean
-    cp config/internal-yocto.yaml quiz.yaml
+    cp sample-configs/internal-yocto.yaml quiz.yaml
     make
 
 ## Clean up

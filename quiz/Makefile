@@ -16,11 +16,11 @@ ifeq ($(wildcard quiz.yaml),)
 endif
 
 # Combined documents (several .yml files -> one questions file and one key file) are described in
-# documents.yaml. render.py turns that into documents.mk: one rule per document, plus combined_adoc.
-quiz.mk: quiz.yaml render.py
-	python3 render.py --make quiz.yaml > $@
+# quiz.yaml. make.py turns that into quiz.mk: one rule per document, plus combined_adoc.
+quiz.mk: quiz.yaml make.py
+	python3 make.py quiz.yaml > $@
 
-# a mistake in quiz.yaml stops the build with render.py's message; without the file there are just no combined documents
+# a mistake in quiz.yaml stops the build with make.py's message; without the file there are just no combined documents
 ifneq ($(wildcard quiz.yaml),)
 include quiz.mk
 endif

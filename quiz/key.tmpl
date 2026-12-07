@@ -35,8 +35,6 @@ Select all that apply.
 {{ ('. ' ~ c) | wordwrap(72, false, '\n  ', false) }}
 {% endfor %}
 
-=== {{ q.title | default('Question ' ~ loop.index) }}
-
 *Answer: {% for i in q.ans %}{{ 'abcdefghij'[i] }}{{ ', ' if not loop.last else '' }}{% endfor %}*
 
 {% for e in q.explanation -%}
